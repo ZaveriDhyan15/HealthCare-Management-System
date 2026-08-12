@@ -173,6 +173,6 @@ Revenue report
 Instructions are available in `screenshots/README.md`.
 Author
 YOUR NAME  
-GitHub: YOUR_USERNAME  
-LinkedIn: YOUR-LINKEDIN-PROFILE
+GitHub: ZaveriDhyan15
+LinkedIn: https://www.linkedin.com/in/dhyan-zaveri-a45792376?utm_source=share_via&utm_content=profile&utm_medium=member_android
 Replace the placeholders above before publishing.
