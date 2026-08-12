@@ -1,0 +1,158 @@
+-- HEALTHCARE MANAGEMENT SYSTEM (HCMS) - COMPLETE SQL (ALL-IN-ONE)
+-- Import via phpMyAdmin -> Import -> choose file -> Go
+
+DROP DATABASE IF EXISTS healthcare_db;
+CREATE DATABASE healthcare_db;
+USE healthcare_db;
+
+CREATE TABLE admin (
+    username VARCHAR(50) PRIMARY KEY,
+    password VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE patient (
+    patient_id    INT PRIMARY KEY AUTO_INCREMENT,
+    name          VARCHAR(50) NOT NULL,
+    age           INT,
+    gender        VARCHAR(10),
+    phone         VARCHAR(10),
+    email         VARCHAR(100),
+    address       VARCHAR(200),
+    blood_group   VARCHAR(5),
+    disease       VARCHAR(100)
+);
+
+CREATE TABLE doctor (
+    doctor_id      INT PRIMARY KEY AUTO_INCREMENT,
+    name           VARCHAR(50) NOT NULL,
+    specialization VARCHAR(50) NOT NULL,
+    phone          VARCHAR(10),
+    email          VARCHAR(100),
+    experience     INT
+);
+
+CREATE TABLE appointment (
+    appointment_id INT PRIMARY KEY AUTO_INCREMENT,
+    patient_id     INT NOT NULL,
+    doctor_id      INT NOT NULL,
+    app_date       DATE NOT NULL,
+    app_time       VARCHAR(10) NOT NULL,
+    status         VARCHAR(15) DEFAULT 'Booked'
+);
+
+CREATE TABLE billing (
+    bill_id        INT PRIMARY KEY AUTO_INCREMENT,
+    patient_id     INT NOT NULL,
+    doctor_id      INT NOT NULL,
+    consultation   DOUBLE NOT NULL,
+    medicine       DOUBLE NOT NULL,
+    test           DOUBLE NOT NULL,
+    total          DOUBLE NOT NULL,
+    bill_date      DATETIME NOT NULL
+);
+
+DELIMITER $$
+CREATE TRIGGER trg_billing_total
+BEFORE INSERT ON billing
+FOR EACH ROW
+BEGIN
+    SET NEW.total = NEW.consultation + NEW.medicine + NEW.test;
+END$$
+DELIMITER ;
+
+DELIMITER $$
+CREATE PROCEDURE sp_generate_bill(
+    IN p_patient INT,
+    IN p_doctor  INT,
+    IN p_cons    DOUBLE,
+    IN p_med     DOUBLE,
+    IN p_test    DOUBLE,
+    IN p_date    DATETIME)
+BEGIN
+    INSERT INTO billing(patient_id, doctor_id, consultation, medicine, test, total, bill_date)
+    VALUES (p_patient, p_doctor, p_cons, p_med, p_test, 0, p_date);
+END$$
+DELIMITER ;
+
+INSERT INTO admin (username, password) VALUES ('admin', 'admin123');
+
+INSERT INTO doctor (name, specialization, phone, email, experience) VALUES
+('Dr. Anil Gupta',    'General Physician', '9833452201', 'anil@hcms.com',    10),
+('Dr. Meera Pillai',  'General Physician', '9833452208', 'meera@hcms.com',    9),
+('Dr. Vikram Shah',   'General Physician', '9833452211', 'vikram@hcms.com',  12),
+('Dr. Pooja Mehta',   'General Physician', '9833452212', 'pooja@hcms.com',    8),
+('Dr. Rajesh Kumar',  'Cardiologist',      '9810010020', 'rajesh@hcms.com',  12),
+('Dr. Karan Shah',    'Cardiologist',      '9810010021', 'karan@hcms.com',    8),
+('Dr. Samir Joshi',   'Orthopedic',        '9830030040', 'samir@hcms.com',   15),
+('Dr. Anjali Nair',   'Orthopedic',        '9830030041', 'anjali@hcms.com',  11),
+('Dr. Neha Kapoor',   'Dermatologist',     '9833452202', 'neha@hcms.com',     7),
+('Dr. Vivek Rao',     'Neurologist',       '9833452203', 'vivek@hcms.com',   14),
+('Dr. Priya Desai',   'Neurologist',       '9833452204', 'priya@hcms.com',    6),
+('Dr. Arjun Nair',    'ENT Specialist',    '9833452205', 'arjun@hcms.com',   11),
+('Dr. Sneha Reddy',   'Pediatrician',      '9833452206', 'sneha@hcms.com',   13),
+('Dr. Rohit Verma',   'Psychiatrist',      '9833452207', 'rohit@hcms.com',   16),
+('Dr. Divya Iyer',    'Gynecologist',      '9833452209', 'divya@hcms.com',   10),
+('Dr. Manish Patel',  'Dentist',           '9833452210', 'manish@hcms.com',   5),
+('Dr. Rajan Iyer',    'General Physician', '9833452215', 'rajan@hcms.com',   11),
+('Dr. Neha Joshi',    'General Physician', '9833452216', 'nehaj@hcms.com',    7),
+('Dr. Aarti Desai',   'Cardiologist',      '9810010022', 'aarti@hcms.com',   10),
+('Dr. Rohit Mehta',   'Orthopedic',        '9830030042', 'rohitm@hcms.com',   9),
+('Dr. Sunil Rao',     'Dermatologist',     '9833452217', 'sunil@hcms.com',    6),
+('Dr. Aniket Shah',   'Pediatrician',      '9833452218', 'aniket@hcms.com',   8);
+
+INSERT INTO patient (name, age, gender, phone, email, address, blood_group, disease) VALUES
+('Ramesh Patel', 45, 'Male',   '9876543210', 'ramesh@hcms.com',  'Umreth, Gujarat',      'B+',  'Diabetes'),
+('Sita Sharma',  32, 'Female', '9123456780', 'sita@hcms.com',    'Anand, Gujarat',       'O+',  'Fever'),
+('Amit Verma',   28, 'Male',   '9000011122', 'amit@hcms.com',    'Nadiad, Gujarat',      'A+',  'Fracture'),
+('Meera Desai',  26, 'Female', '9823451101', 'meera@hcms.com',   'Surat, Gujarat',       'O+',  'Migraine'),
+('Karan Mehta',  50, 'Male',   '9823451102', 'karan@hcms.com',   'Vadodara, Gujarat',    'B+',  'Hypertension'),
+('Anjali Nair',  38, 'Female', '9823451103', 'anjali@hcms.com',  'Ahmedabad, Gujarat',   'AB+', 'Asthma'),
+('Vikram Shah',  60, 'Male',   '9823451104', 'vikram@hcms.com',  'Rajkot, Gujarat',      'A-',  'Arthritis'),
+('Pooja Reddy',  22, 'Female', '9823451105', 'pooja@hcms.com',   'Bhavnagar, Gujarat',   'O-',  'Allergy'),
+('Nilesh Joshi', 41, 'Male',   '9823451106', 'nilesh@hcms.com',  'Gandhinagar, Gujarat', 'B-',  'Bronchitis'),
+('Divya Iyer',   30, 'Female', '9823451107', 'divya@hcms.com',   'Surat, Gujarat',       'A+',  'Thyroid'),
+('Arjun Pillai', 55, 'Male',   '9823451108', 'arjun@hcms.com',   'Vapi, Gujarat',        'O+',  'Cancer'),
+('Sneha Kapoor', 19, 'Female', '9823451109', 'sneha@hcms.com',   'Valsad, Gujarat',      'B+',  'Dengue'),
+('Rahul Gupta',  33, 'Male',   '9823451110', 'rahul@hcms.com',   'Bharuch, Gujarat',     'A+',  'Malaria'),
+('Priya Menon',  27, 'Female', '9823451111', 'priya@hcms.com',   'Navsari, Gujarat',     'AB-', 'Typhoid'),
+('Sandeep Rao',  48, 'Male',   '9823451112', 'sandeep@hcms.com', 'Morbi, Gujarat',       'O+',  'Pneumonia'),
+('Kavya Nair',   24, 'Female', '9823451113', 'kavya@hcms.com',   'Jamnagar, Gujarat',    'B+',  'Flu'),
+('Manoj Sinha',  39, 'Male',   '9823451114', 'manoj@hcms.com',   'Junagadh, Gujarat',    'A+',  'Cold'),
+('Riya Patel',   29, 'Female', '9823451115', 'riya@hcms.com',    'Gandhidham, Gujarat',  'O+',  'Headache'),
+('Deepak Verma', 52, 'Male',   '9823451116', 'deepak@hcms.com',  'Dahod, Gujarat',       'B-',  'Ulcer'),
+('Anushka Rao',  21, 'Female', '9823451117', 'anushka@hcms.com', 'Mehsana, Gujarat',     'A+',  'Anemia'),
+('Tarun Mehta',  36, 'Male',   '9823451118', 'tarun@hcms.com',   'Palanpur, Gujarat',    'O+',  'Diabetes'),
+('Ishita Shah',  31, 'Female', '9823451119', 'ishita@hcms.com',  'Godhra, Gujarat',      'AB+', 'Fever'),
+('Rohit Das',    44, 'Male',   '9823451120', 'rohitd@hcms.com',  'Veraval, Gujarat',     'B+',  'Fracture');
+
+-- 22 appointments: each doctor AND each patient appears only ONCE (no repeats)
+INSERT INTO appointment (patient_id, doctor_id, app_date, app_time, status) VALUES
+(1, 1, '2026-08-15', '10:00', 'Booked'),
+(2, 2, '2026-08-11', '11:30', 'Completed'),
+(3, 3, '2026-08-09', '09:00', 'Completed'),
+(4, 4, '2026-08-08', '14:00', 'Completed'),
+(5, 5, '2026-08-10', '15:30', 'Emergency'),
+(6, 6, '2026-08-06', '10:30', 'Completed'),
+(7, 7, '2026-08-05', '12:00', 'Completed'),
+(8, 8, '2026-08-04', '16:00', 'Cancelled'),
+(9, 9, '2026-08-03', '11:00', 'Completed'),
+(10, 10, '2026-08-02', '09:30', 'Completed'),
+(11, 11, '2026-08-01', '13:00', 'Completed'),
+(12, 12, '2026-08-16', '14:30', 'Booked'),
+(13, 13, '2026-07-30', '10:00', 'Completed'),
+(14, 14, '2026-07-29', '11:30', 'Completed'),
+(15, 15, '2026-07-28', '15:00', 'Completed'),
+(16, 16, '2026-07-27', '09:00', 'Completed'),
+(17, 17, '2026-07-26', '12:30', 'Cancelled'),
+(18, 18, '2026-07-25', '14:00', 'Completed'),
+(19, 19, '2026-08-09', '16:30', 'Emergency'),
+(20, 20, '2026-07-23', '10:00', 'Completed'),
+(21, 21, '2026-08-12', '11:00', 'Completed'),
+(22, 22, '2026-08-13', '13:30', 'Cancelled');
+
+INSERT INTO billing (patient_id, doctor_id, consultation, medicine, test, total, bill_date) VALUES
+(3, 3, 500,  300, 200, 1000, '2026-08-09'),
+(1, 1, 1000, 500, 800, 2300, '2026-08-07'),
+(2, 2, 400,  250, 350, 1000, '2026-08-11');
+
+SELECT 'HCMS database created successfully!' AS message;
